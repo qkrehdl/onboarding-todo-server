@@ -20,7 +20,7 @@ class TodoService:
         return self.repository.find_all()
 
     def create_todo(self, title: str):
-        title = title.strip()
+        # title = title.strip()
 
         if not title:
             raise InvalidTitleError()
