@@ -6,6 +6,7 @@ from app.repositories.todo_repository import TodoRepository
 from app.schemas.todo import TodoCreate, TodoUpdate, TodoResponse
 from app.services.todo_service import (
     TodoService,
+    InvalidDueDateError,
     InvalidTitleError,
     TodoNotFoundError,
 )
@@ -29,7 +30,9 @@ def create_todo(
     service: TodoService = Depends(get_service),
 ):
     try:
-        return service.create_todo(body.title)
+        return service.create_todo(body.title, due_date=body.due_date)
+    except InvalidDueDateError:
+        raise HTTPException(status_code=400, detail="마감일은 오늘 이후여야 합니다")
     except InvalidTitleError:
         raise HTTPException(status_code=400, detail="제목을 입력하세요")
 
@@ -45,7 +48,10 @@ def update_todo(
             todo_id,
             title=body.title,
             completed=body.completed,
+            due_date=body.due_date,
         )
+    except InvalidDueDateError:
+        raise HTTPException(status_code=400, detail="마감일은 오늘 이후여야 합니다")
     except InvalidTitleError:
         raise HTTPException(status_code=400, detail="제목을 입력하세요")
     except TodoNotFoundError:
